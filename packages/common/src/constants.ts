@@ -631,13 +631,24 @@ export const FREEDRAW_STROKE_WIDTH: Readonly<
   extraBold: 4, // legacy (may be used again in the future)
 };
 
+/**
+ * A host's own values (scene px) for the three stroke width buttons, as
+ * lineweight presets; freehand keeps Excalidraw's own.
+ */
+let hostStrokeWidths: Readonly<Record<StrokeWidthKey, number>> | null = null;
+export const setStrokeWidthPresets = (
+  widths: Readonly<Record<StrokeWidthKey, number>> | null,
+) => {
+  hostStrokeWidths = widths;
+};
+
 export const getStrokeWidthByKey = (
   elementType: string,
   strokeWidthKey: StrokeWidthKey,
 ): number => {
   return elementType === "freedraw"
     ? FREEDRAW_STROKE_WIDTH[strokeWidthKey]
-    : STROKE_WIDTH[strokeWidthKey];
+    : hostStrokeWidths?.[strokeWidthKey] ?? STROKE_WIDTH[strokeWidthKey];
 };
 
 export const DEFAULT_ELEMENT_STROKE_WIDTH_KEY: StrokeWidthKey = "medium";

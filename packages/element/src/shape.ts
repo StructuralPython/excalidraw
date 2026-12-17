@@ -255,6 +255,20 @@ export class ShapeCache {
 
 const getDashArrayDashed = (strokeWidth: number) => [8, 8 + strokeWidth];
 
+/**
+ * A host's own dash patterns (scene px) for non-solid strokes, as AEC
+ * linetypes: return a pattern for an element, or undefined for Excalidraw's.
+ * Set it before the scene first renders: shapes are cached per element version.
+ */
+let lineDashResolver:
+  | ((element: ExcalidrawElement) => number[] | undefined)
+  | null = null;
+export const setLineDashResolver = (
+  resolver: ((element: ExcalidrawElement) => number[] | undefined) | null,
+) => {
+  lineDashResolver = resolver;
+};
+
 const getDashArrayDotted = (strokeWidth: number) => [1.5, 6 + strokeWidth];
 
 function adjustRoughness(element: ExcalidrawElement): number {
@@ -285,10 +299,13 @@ export const generateRoughOptions = (
   continuousPath = false,
   isDarkMode: boolean = false,
 ): Options => {
+  const hostDash =
+    element.strokeStyle !== "solid" ? lineDashResolver?.(element) : undefined;
   const options: Options = {
     seed: element.seed,
-    strokeLineDash:
-      element.strokeStyle === "dashed"
+    strokeLineDash: hostDash
+      ? hostDash
+      : element.strokeStyle === "dashed"
         ? getDashArrayDashed(element.strokeWidth)
         : element.strokeStyle === "dotted"
         ? getDashArrayDotted(element.strokeWidth)
@@ -298,8 +315,9 @@ export const generateRoughOptions = (
     disableMultiStroke: element.strokeStyle !== "solid",
     // for non-solid strokes, increase the width a bit to make it visually
     // similar to solid strokes, because we're also disabling multiStroke
+    // (a host's linetype keeps its exact lineweight)
     strokeWidth:
-      element.strokeStyle !== "solid"
+      element.strokeStyle !== "solid" && !hostDash
         ? element.strokeWidth + 0.5
         : element.strokeWidth,
     // when increasing strokeWidth, we must explicitly set fillWeight and
