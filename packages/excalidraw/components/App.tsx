@@ -8225,7 +8225,7 @@ class App extends React.Component<AppProps, AppState> {
           }
         : null,
       linearEditing:
-        linear?.isEditing && linear.selectedPointsIndices?.length
+        linear?.selectedPointsIndices?.length
           ? { id: linear.elementId, pointIndices: linear.selectedPointsIndices }
           : null,
       event,

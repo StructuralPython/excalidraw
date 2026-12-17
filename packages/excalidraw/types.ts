@@ -909,7 +909,7 @@ export type SnapPointerContext = {
   zoom: number;
   /** The element being drawn, and its point under the pointer (the last). */
   newElement: { id: string; pointIndex: number | null } | null;
-  /** A line whose points are being edited, and the selected points. */
+  /** A line whose selected points are being edited or dragged. */
   linearEditing: { id: string; pointIndices: readonly number[] } | null;
   event: PointerEvent | React.PointerEvent<HTMLElement>;
 };
