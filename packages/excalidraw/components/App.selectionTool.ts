@@ -3,6 +3,8 @@ import {
   DRAGGING_THRESHOLD,
   getGridPoint,
   KEYS,
+  ctrlCopiesOnDrag,
+  isDragCopyEvent,
   shouldMaintainAspectRatio,
   shouldResizeFromCenter,
   shouldRotateWithDiscreteAngle,
@@ -375,7 +377,8 @@ export class AppSelectionTool {
         } else if (hitElement != null) {
           // == deep selection ==
           // on CMD/CTRL, drill down to hit element regardless of groups etc.
-          if (event[KEYS.CTRL_OR_CMD]) {
+          // (not when the host makes Ctrl the drag-copy key: fork, ymdraw)
+          if (event[KEYS.CTRL_OR_CMD] && !ctrlCopiesOnDrag()) {
             if (event.altKey) {
               // ctrl + alt means we're lasso selecting - start lasso trail and switch to lasso tool
 
@@ -852,7 +855,7 @@ export class AppSelectionTool {
       // Checking for editingTextElement to avoid jump while editing on mobile #6503
       if (
         selectedElements.length > 0 &&
-        !pointerDownState.withCmdOrCtrl &&
+        (!pointerDownState.withCmdOrCtrl || ctrlCopiesOnDrag()) &&
         !this.app.state.editingTextElement &&
         this.app.state.activeEmbeddable?.state !== "active"
       ) {
@@ -1022,8 +1025,8 @@ export class AppSelectionTool {
           selectionElement: null,
         });
 
-        // We duplicate the selected element if alt is pressed on pointer move
-        if (event.altKey && !pointerDownState.hit.hasBeenDuplicated) {
+        // We duplicate the selected element if alt (or the host's copy key) is pressed on pointer move
+        if (isDragCopyEvent(event) && !pointerDownState.hit.hasBeenDuplicated) {
           this.app.duplicate.duplicateDraggedSelection(pointerDownState, event);
         }
 
@@ -1063,7 +1066,7 @@ export class AppSelectionTool {
           !event.shiftKey &&
           isSomeElementSelected(elements, this.app.state)
         ) {
-          if (pointerDownState.withCmdOrCtrl && pointerDownState.hit.element) {
+          if (pointerDownState.withCmdOrCtrl && !ctrlCopiesOnDrag() && pointerDownState.hit.element) {
             this.app.setState((prevState) =>
               selectGroupsForSelectedElements(
                 {

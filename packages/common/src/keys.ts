@@ -154,3 +154,20 @@ export const shouldMaintainAspectRatio = (event: MouseEvent | KeyboardEvent) =>
 export const shouldRotateWithDiscreteAngle = (
   event: MouseEvent | KeyboardEvent | React.PointerEvent<HTMLCanvasElement>,
 ) => event.shiftKey;
+
+/**
+ * Fork (ymdraw): which key makes dragging the selection copy it. Excalidraw's
+ * is Alt; a host can make it Ctrl (Cmd), when Alt means something else to it
+ * (ymdraw: snaps off while held). With Ctrl, a Ctrl click no longer selects
+ * inside a group (double-click does) and no longer stops a drag.
+ */
+let dragCopyKey: "alt" | "ctrlOrCmd" = "alt";
+export const setDragCopyKey = (key: "alt" | "ctrlOrCmd") => {
+  dragCopyKey = key;
+};
+export const ctrlCopiesOnDrag = () => dragCopyKey === "ctrlOrCmd";
+export const isDragCopyEvent = (event: {
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+}) => (dragCopyKey === "alt" ? event.altKey : event[KEYS.CTRL_OR_CMD]);

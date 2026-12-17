@@ -7,7 +7,7 @@ import {
   type GlobalPoint,
 } from "@excalidraw/math";
 
-import { TOOL_TYPE, KEYS } from "@excalidraw/common";
+import { TOOL_TYPE, KEYS, ctrlCopiesOnDrag } from "@excalidraw/common";
 import {
   getCommonBounds,
   getDraggedElementsBounds,
@@ -177,9 +177,12 @@ export const isSnappingEnabled = ({
 
     return (
       (app.state.activeTool.type !== "lasso" || isLassoDragging) &&
-      ((app.state.objectsSnapModeEnabled && !event[KEYS.CTRL_OR_CMD]) ||
+      // Ctrl toggles snapping, unless the host made it the copy key (fork: ymdraw)
+      ((app.state.objectsSnapModeEnabled &&
+        (!event[KEYS.CTRL_OR_CMD] || ctrlCopiesOnDrag())) ||
         (!app.state.objectsSnapModeEnabled &&
           event[KEYS.CTRL_OR_CMD] &&
+          !ctrlCopiesOnDrag() &&
           !isGridModeEnabled(app)))
     );
   }
