@@ -902,6 +902,18 @@ export type UIControl =
   | keyof Extract<UIConfig, { enabled: unknown }>["enabled"]
   | keyof Extract<UIConfig, { disabled: unknown }>["disabled"];
 
+/** What the pointer is doing when `snapPointer` is asked (fork: ymdraw). */
+export type SnapPointerContext = {
+  phase: "hover" | "down" | "drag";
+  tool: AppState["activeTool"]["type"];
+  zoom: number;
+  /** The element being drawn, and its point under the pointer (the last). */
+  newElement: { id: string; pointIndex: number | null } | null;
+  /** A line whose points are being edited, and the selected points. */
+  linearEditing: { id: string; pointIndices: readonly number[] } | null;
+  event: PointerEvent | React.PointerEvent<HTMLElement>;
+};
+
 export interface ExcalidrawProps {
   className?: string;
   /**
@@ -1120,6 +1132,16 @@ export interface ExcalidrawProps {
     activeTool: AppState["activeTool"],
     pointerDownState: PointerDownState,
   ) => void;
+  /**
+   * Object snapping by the host (fork: ymdraw). Called where the pointer
+   * becomes a scene position for drawing: hovering while a line is being
+   * drawn, pointer down, and dragging. Return the point to use instead, or
+   * null to keep the pointer's.
+   */
+  snapPointer?: (
+    point: { x: number; y: number },
+    context: SnapPointerContext,
+  ) => { x: number; y: number } | null;
   onPointerUp?: (
     activeTool: AppState["activeTool"],
     pointerDownState: PointerDownState,

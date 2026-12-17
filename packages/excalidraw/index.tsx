@@ -106,6 +106,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     onLinkOpen,
     generateLinkForSelection,
     onPointerDown,
+    snapPointer,
     onPointerUp,
     onScrollChange,
     onUserFollow,
@@ -253,6 +254,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           onLinkOpen={onLinkOpen}
           generateLinkForSelection={generateLinkForSelection}
           onPointerDown={onPointerDown}
+          snapPointer={snapPointer}
           onPointerUp={onPointerUp}
           onScrollChange={onScrollChange}
           onUserFollow={onUserFollow}
@@ -536,6 +538,7 @@ export type {
   ViewportStatusFrame,
   ElementRenderOverride,
   ElementRenderOverrides,
+  SnapPointerContext,
 } from "./types";
 
 export { zoomToFitBounds, DEFAULT_OVERSCROLL } from "./viewport";

@@ -6935,7 +6935,7 @@ class App extends React.Component<AppProps, AppState> {
     this.lastPointerMoveEvent = event.nativeEvent;
     // corrects a missed keydown/keyup (e.g. pressed outside the editor)
     this.modifiers.sync(event);
-    const scenePointer = viewportCoordsToSceneCoords(event, this.state);
+    const scenePointer = this.snappedScenePointer(event, "hover");
     const { x: scenePointerX, y: scenePointerY } = scenePointer;
     this.lastPointerMoveCoords = {
       x: scenePointerX,
@@ -8202,10 +8202,41 @@ class App extends React.Component<AppProps, AppState> {
     }
   };
 
+  /** The pointer's scene position, snapped by the host's `snapPointer` (fork: ymdraw). */
+  private snappedScenePointer(
+    event: PointerEvent | React.PointerEvent<HTMLElement>,
+    phase: "hover" | "down" | "drag",
+  ) {
+    const point = viewportCoordsToSceneCoords(event, this.state);
+    const snap = this.props.snapPointer;
+    if (!snap) {
+      return point;
+    }
+    const drawing = this.state.multiElement ?? this.state.newElement;
+    const linear = this.state.selectedLinearElement;
+    const snapped = snap(point, {
+      phase,
+      tool: this.state.activeTool.type,
+      zoom: this.state.zoom.value,
+      newElement: drawing
+        ? {
+            id: drawing.id,
+            pointIndex: "points" in drawing ? drawing.points.length - 1 : null,
+          }
+        : null,
+      linearEditing:
+        linear?.isEditing && linear.selectedPointsIndices?.length
+          ? { id: linear.elementId, pointIndices: linear.selectedPointsIndices }
+          : null,
+      event,
+    });
+    return snapped ?? point;
+  }
+
   private initialPointerDownState(
     event: React.PointerEvent<HTMLElement>,
   ): PointerDownState {
-    const origin = viewportCoordsToSceneCoords(event, this.state);
+    const origin = this.snappedScenePointer(event, "down");
     const selectedElements = this.scene.getSelectedElements(this.state);
     const [minX, minY, maxX, maxY] = getCommonBounds(selectedElements);
     const isElbowArrowOnly = selectedElements.findIndex(isElbowArrow) === 0;
@@ -8585,7 +8616,7 @@ class App extends React.Component<AppProps, AppState> {
 
       const { x: rx, y: ry } = multiElement;
       const { lastCommittedPoint } = selectedLinearElement;
-      const sceneCoords = viewportCoordsToSceneCoords(event, this.state);
+      const sceneCoords = this.snappedScenePointer(event, "down");
       const { start, end } =
         isBindingElement(multiElement) && isBindingEnabled(this.state)
           ? getBindingStrategyForDraggingBindingElementEndpoints(
@@ -9065,7 +9096,7 @@ class App extends React.Component<AppProps, AppState> {
       if (this.state.openDialog?.name === "elementLinkSelector") {
         return;
       }
-      const pointerCoords = viewportCoordsToSceneCoords(event, this.state);
+      const pointerCoords = this.snappedScenePointer(event, "drag");
 
       if (this.state.activeLockedId) {
         this.setState({
