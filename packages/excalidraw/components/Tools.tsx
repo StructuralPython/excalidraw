@@ -171,8 +171,32 @@ export const TOGGLE_TOOLS: readonly (ToolType | "custom")[] = (
   Object.keys(TOOLS) as ToolbarToolType[]
 ).filter((type) => TOOLS[type].toggle);
 
+/**
+ * Fork (ymdraw): a host can rebind the tools' letter keys (null: no letter,
+ * the digit only), when it uses those letters for its own commands. Badges,
+ * tooltips and the help dialog show the host's letters.
+ */
+let hostLetterKeys: Partial<
+  Record<ToolbarToolType, string | readonly string[] | null>
+> = {};
+let lockKey: string | null = "q";
+export const setToolLetterKeys = (
+  keys: typeof hostLetterKeys,
+  /** The tool lock's key (Excalidraw's Q); null: none. */
+  lock: string | null = "q",
+) => {
+  hostLetterKeys = keys;
+  lockKey = lock;
+};
+export const getLockKey = () => lockKey;
+export const toolLetterKey = (type: ToolbarToolType) =>
+  type in hostLetterKeys
+    ? hostLetterKeys[type] ?? undefined
+    : TOOLS[type].letterKey;
+
 export const getToolLetter = (type: ToolbarToolType) => {
-  const { letterKey, shiftKey } = TOOLS[type];
+  const { shiftKey } = TOOLS[type];
+  const letterKey = toolLetterKey(type);
   if (!letterKey) {
     return letterKey;
   }
@@ -202,7 +226,8 @@ export const findShapeByKey = (
   const lowerKey = key.toLowerCase();
 
   for (const type of Object.keys(TOOLS) as ToolbarToolType[]) {
-    const { letterKey, numericKey, shiftKey: requiresShift } = TOOLS[type];
+    const { numericKey, shiftKey: requiresShift } = TOOLS[type];
+    const letterKey = toolLetterKey(type);
     // shift-bound tools require shift; plain-bound ones require its absence
     if (shiftKey !== Boolean(requiresShift)) {
       continue;

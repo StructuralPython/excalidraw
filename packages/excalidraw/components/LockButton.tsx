@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { getLockKey } from "./Tools";
 
 import { IconButton } from "./IconButton";
 import { LockedIcon, UnlockedIcon } from "./icons";
@@ -19,7 +20,7 @@ export const LockButton = (props: LockButtonProps) => {
       icon={props.checked ? LockedIcon : UnlockedIcon}
       checked={props.checked}
       disabled={props.disabled}
-      title={`${props.title} — Q`}
+      title={getLockKey() ? `${props.title} — ${getLockKey()!.toUpperCase()}` : props.title}
       aria-label={`${props.title}`}
       data-testid="toolbar-lock"
       onSelect={() => props.onChange?.()}

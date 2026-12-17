@@ -2,7 +2,7 @@ import React from "react";
 
 import { isDarwin, isFirefox, isWindows } from "@excalidraw/common";
 
-import { KEYS } from "@excalidraw/common";
+import { ctrlCopiesOnDrag, KEYS } from "@excalidraw/common";
 
 import { actionToggleTheme } from "../actions";
 import { getShortcutFromShortcutName } from "../actions/shortcuts";
@@ -12,6 +12,7 @@ import { getShortcutKey } from "../shortcut";
 
 import { useExcalidrawActionManager } from "./App.context";
 import { Dialog } from "./Dialog";
+import { getLockKey, toolLetterKey, type ToolbarToolType } from "./Tools";
 import { ExternalLinkIcon, GithubIcon, youtubeIcon } from "./icons";
 
 import "./HelpDialog.scss";
@@ -125,6 +126,26 @@ const ShortcutKey = (props: { children: React.ReactNode }) => (
   <kbd className="HelpDialog__key" {...props} />
 );
 
+/** A tool's letter (as the host bound it) and digit, for the list. */
+const toolKeys = (type: ToolbarToolType, digit?: string) =>
+  [toolLetterKey(type), digit]
+    .flat()
+    .filter((k): k is string => !!k)
+    .map((k) => (k.length === 1 ? k.toUpperCase() : k))
+    .slice(0, digit ? 2 : 1);
+
+/** Fork (ymdraw): the host's own shortcuts, shown first in the help dialog. */
+let hostShortcuts: {
+  caption: string;
+  islands: {
+    caption: string;
+    items: { label: string; keys: string[]; isOr?: boolean }[];
+  }[];
+} | null = null;
+export const setHostShortcuts = (list: typeof hostShortcuts) => {
+  hostShortcuts = list;
+};
+
 export const HelpDialog = ({ onClose }: { onClose?: () => void }) => {
   const actionManager = useExcalidrawActionManager();
   const handleClose = React.useCallback(() => {
@@ -141,53 +162,69 @@ export const HelpDialog = ({ onClose }: { onClose?: () => void }) => {
         className={"HelpDialog"}
       >
         <Header />
+        {hostShortcuts && (
+          <Section title={hostShortcuts.caption}>
+            {hostShortcuts.islands.map((island) => (
+              <ShortcutIsland key={island.caption} caption={island.caption}>
+                {island.items.map((i) => (
+                  <Shortcut
+                    key={i.label}
+                    label={i.label}
+                    shortcuts={i.keys}
+                    isOr={i.isOr ?? true}
+                  />
+                ))}
+              </ShortcutIsland>
+            ))}
+          </Section>
+        )}
         <Section title={t("helpDialog.shortcuts")}>
           <ShortcutIsland
             className="HelpDialog__island--tools"
             caption={t("helpDialog.tools")}
           >
-            <Shortcut label={t("toolBar.hand")} shortcuts={[KEYS.H]} />
+            <Shortcut label={t("toolBar.hand")} shortcuts={toolKeys("hand")} />
             <Shortcut
               label={t("toolBar.selection")}
-              shortcuts={[KEYS.V, KEYS["1"]]}
+              shortcuts={toolKeys("selection", KEYS["1"])}
             />
             <Shortcut
               label={t("toolBar.rectangle")}
-              shortcuts={[KEYS.R, KEYS["2"]]}
+              shortcuts={toolKeys("rectangle", KEYS["2"])}
             />
             <Shortcut
               label={t("toolBar.diamond")}
-              shortcuts={[KEYS.D, KEYS["3"]]}
+              shortcuts={toolKeys("diamond", KEYS["3"])}
             />
             <Shortcut
               label={t("toolBar.ellipse")}
-              shortcuts={[KEYS.O, KEYS["4"]]}
+              shortcuts={toolKeys("ellipse", KEYS["4"])}
             />
             <Shortcut
               label={t("toolBar.arrow")}
-              shortcuts={[KEYS.A, KEYS["5"]]}
+              shortcuts={toolKeys("arrow", KEYS["5"])}
             />
             <Shortcut
               label={t("toolBar.line")}
-              shortcuts={[KEYS.L, KEYS["6"]]}
+              shortcuts={toolKeys("line", KEYS["6"])}
             />
             <Shortcut
               label={t("toolBar.freedraw")}
-              shortcuts={[KEYS.P, KEYS["7"]]}
+              shortcuts={toolKeys("freedraw", KEYS["7"])}
             />
             <Shortcut
               label={t("toolBar.text")}
-              shortcuts={[KEYS.T, KEYS["8"]]}
+              shortcuts={toolKeys("text", KEYS["8"])}
             />
-            <Shortcut label={t("toolBar.stickynote")} shortcuts={[KEYS.N]} />
+            <Shortcut label={t("toolBar.stickynote")} shortcuts={toolKeys("stickynote")} />
             <Shortcut label={t("toolBar.image")} shortcuts={[KEYS["9"]]} />
             <Shortcut
               label={t("toolBar.eraser")}
-              shortcuts={[KEYS.E, KEYS["0"]]}
+              shortcuts={toolKeys("eraser", KEYS["0"])}
             />
-            <Shortcut label={t("toolBar.frame")} shortcuts={[KEYS.F]} />
-            <Shortcut label={t("toolBar.laser")} shortcuts={[KEYS.K]} />
-            <Shortcut label={t("toolBar.bucketfill")} shortcuts={[KEYS.B]} />
+            <Shortcut label={t("toolBar.frame")} shortcuts={toolKeys("frame")} />
+            <Shortcut label={t("toolBar.laser")} shortcuts={toolKeys("laser")} />
+            <Shortcut label={t("toolBar.bucketfill")} shortcuts={toolKeys("bucketfill")} />
             <Shortcut
               label={t("labels.eyeDropper")}
               shortcuts={[KEYS.I, "Shift+S", "Shift+G"]}
@@ -244,7 +281,12 @@ export const HelpDialog = ({ onClose }: { onClose?: () => void }) => {
               shortcuts={[getShortcutKey("Enter"), getShortcutKey("Escape")]}
               isOr={true}
             />
-            <Shortcut label={t("toolBar.lock")} shortcuts={[KEYS.Q]} />
+            {getLockKey() && (
+              <Shortcut
+                label={t("toolBar.lock")}
+                shortcuts={[getLockKey()!.toUpperCase()]}
+              />
+            )}
             <Shortcut
               label={t("helpDialog.preventBinding")}
               shortcuts={[getShortcutKey("CtrlOrCmd")]}
@@ -389,7 +431,12 @@ export const HelpDialog = ({ onClose }: { onClose?: () => void }) => {
             />
             <Shortcut
               label={t("helpDialog.deepSelect")}
-              shortcuts={[getShortcutKey(`CtrlOrCmd+${t("helpDialog.click")}`)]}
+              shortcuts={
+                // (Ctrl drag copies for this host: double-click selects inside a group)
+                ctrlCopiesOnDrag()
+                  ? [t("helpDialog.doubleClick")]
+                  : [getShortcutKey(`CtrlOrCmd+${t("helpDialog.click")}`)]
+              }
             />
             <Shortcut
               label={t("helpDialog.deepBoxSelect")}

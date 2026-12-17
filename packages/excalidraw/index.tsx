@@ -650,3 +650,7 @@ export function useExcalidrawStateValue(
 export { _useOnAppStateChange as useOnExcalidrawStateChange };
 
 export { applyDarkModeFilter, getStrokeWidthByKey };
+
+// Fork (ymdraw): the host's own letter keys, shown in badges, tooltips and the help dialog.
+export { setToolLetterKeys } from "./components/Tools";
+export { setHostShortcuts } from "./components/HelpDialog";

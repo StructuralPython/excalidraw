@@ -389,7 +389,7 @@ import { CursorHint, CursorHints } from "./CursorHint";
 import { MagicIcon, copyIcon, fullscreenIcon } from "./icons";
 import { AppStateObserver, type OnStateChange } from "./AppStateObserver";
 
-import { findShapeByKey, TOGGLE_TOOLS } from "./Tools";
+import { findShapeByKey, getLockKey, TOGGLE_TOOLS } from "./Tools";
 
 import UnlockPopup from "./UnlockPopup";
 
@@ -5412,7 +5412,7 @@ class App extends React.Component<AppProps, AppState> {
           event.stopPropagation();
 
           return;
-        } else if (event.key === KEYS.Q) {
+        } else if (getLockKey() !== null && event.key === getLockKey()) {
           this.toggleLock("keyboard");
           event.stopPropagation();
           return;
