@@ -7,7 +7,6 @@ import {
   DARK_THEME_FILTER,
   getFontFamilyString,
   isRTL,
-  isTestEnv,
   getVerticalOffset,
   applyDarkModeFilter,
   MIME_TYPES,
@@ -144,9 +143,9 @@ const renderElementToSvg = (
   }
 
   const addToRoot = (node: SVGElement, element: ExcalidrawElement) => {
-    if (isTestEnv()) {
-      node.setAttribute("data-id", element.id);
-    }
+    // Always (not only in tests): lets a host find each element in the SVG,
+    // e.g. ymdraw nests them in <g> by group.
+    node.setAttribute("data-id", element.id);
     root.appendChild(node);
   };
 
