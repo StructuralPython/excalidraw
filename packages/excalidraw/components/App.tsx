@@ -8206,6 +8206,7 @@ class App extends React.Component<AppProps, AppState> {
   private snappedScenePointer(
     event: PointerEvent | React.PointerEvent<HTMLElement>,
     phase: "hover" | "down" | "drag",
+    transformHandle: string | null = null,
   ) {
     const point = viewportCoordsToSceneCoords(event, this.state);
     const snap = this.props.snapPointer;
@@ -8228,6 +8229,7 @@ class App extends React.Component<AppProps, AppState> {
         linear?.selectedPointsIndices?.length
           ? { id: linear.elementId, pointIndices: linear.selectedPointsIndices }
           : null,
+      transformHandle,
       event,
     });
     return snapped ?? point;
@@ -9096,7 +9098,11 @@ class App extends React.Component<AppProps, AppState> {
       if (this.state.openDialog?.name === "elementLinkSelector") {
         return;
       }
-      const pointerCoords = this.snappedScenePointer(event, "drag");
+      const pointerCoords = this.snappedScenePointer(
+        event,
+        "drag",
+        pointerDownState.resize.handleType || null,
+      );
 
       if (this.state.activeLockedId) {
         this.setState({

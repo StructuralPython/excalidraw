@@ -911,6 +911,11 @@ export type SnapPointerContext = {
   newElement: { id: string; pointIndex: number | null } | null;
   /** A line whose selected points are being edited or dragged. */
   linearEditing: { id: string; pointIndices: readonly number[] } | null;
+  /**
+   * While dragging a resize or rotation handle, which one ("n", "se",
+   * "rotation", ...); null otherwise.
+   */
+  transformHandle: string | null;
   event: PointerEvent | React.PointerEvent<HTMLElement>;
 };
 
