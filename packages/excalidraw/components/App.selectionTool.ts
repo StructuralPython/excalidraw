@@ -1,10 +1,12 @@
 import {
+  boxSelectionModeFor,
   CURSOR_TYPE,
   DRAGGING_THRESHOLD,
   getGridPoint,
   KEYS,
   ctrlCopiesOnDrag,
   isDragCopyEvent,
+  setBoxSelectionLeftward,
   shouldMaintainAspectRatio,
   shouldResizeFromCenter,
   shouldRotateWithDiscreteAngle,
@@ -1084,13 +1086,16 @@ export class AppSelectionTool {
             shouldReuseSelection = false;
           }
         }
-        const elementsWithinSelection = this.app.state.selectionElement
+        const box = this.app.state.selectionElement;
+        // The box keeps a positive width: dragged leftwards, it starts left of the origin.
+        setBoxSelectionLeftward(!!box && box.x < pointerDownState.origin.x - 1e-6);
+        const elementsWithinSelection = box
           ? getElementsWithinSelection(
               elements,
-              this.app.state.selectionElement,
+              box,
               this.app.scene.getNonDeletedElementsMap(),
               false,
-              this.app.state.boxSelectionMode,
+              boxSelectionModeFor(this.app.state.boxSelectionMode),
             )
           : [];
 

@@ -18,6 +18,7 @@ import {
   DARK_THEME_FILTER,
   MIME_TYPES,
   THEME,
+  boxSelectionFill,
   distance,
   getFontString,
   isRTL,
@@ -1000,7 +1001,7 @@ export const renderSelectionElement = (
   context.save();
   context.translate(element.x + appState.scrollX, element.y + appState.scrollY);
   context.fillStyle = applyDarkModeFilter(
-    "rgba(0, 0, 200, 0.04)",
+    boxSelectionFill() ?? "rgba(0, 0, 200, 0.04)",
     appState.theme === THEME.DARK,
   );
 

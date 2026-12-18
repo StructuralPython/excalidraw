@@ -651,6 +651,27 @@ export const getStrokeWidthByKey = (
     : hostStrokeWidths?.[strokeWidthKey] ?? STROKE_WIDTH[strokeWidthKey];
 };
 
+// A host can choose box selection by drag direction, as CAD programs do: left
+// to right selects what's wholly inside ("contain"), right to left what the box
+// touches ("overlap"); the box is filled with the direction's colour.
+let directionalBoxFills: Readonly<{ right: string; left: string }> | null = null;
+let boxSelectionLeftward = false;
+export const setDirectionalBoxSelection = (
+  fills: Readonly<{ right: string; left: string }> | null,
+) => {
+  directionalBoxFills = fills;
+};
+/** While box-selecting: which way the box was dragged. */
+export const setBoxSelectionLeftward = (leftward: boolean) => {
+  boxSelectionLeftward = leftward;
+};
+/** The selection box's mode: by direction if the host chose that, else 'mode'. */
+export const boxSelectionModeFor = <M extends string>(mode: M): M | "contain" | "overlap" =>
+  directionalBoxFills ? (boxSelectionLeftward ? "overlap" : "contain") : mode;
+/** The selection box's fill, if the host chose directional selection. */
+export const boxSelectionFill = (): string | null =>
+  directionalBoxFills ? directionalBoxFills[boxSelectionLeftward ? "left" : "right"] : null;
+
 export const DEFAULT_ELEMENT_STROKE_WIDTH_KEY: StrokeWidthKey = "medium";
 
 export const DEFAULT_ELEMENT_PROPS: {
